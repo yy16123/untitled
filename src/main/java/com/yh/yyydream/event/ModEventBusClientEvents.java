@@ -2,7 +2,7 @@ package com.yh.yyydream.event;
 
 import com.yh.yyydream.Yyydream;
 import com.yh.yyydream.client.model.entity.Dreadstar_Model;
-import com.yh.yyydream.client.model.render.Dreadstar_Renderer;
+import com.yh.yyydream.client.render.entity.Dreadstar_Renderer;
 import com.yh.yyydream.client.renderer.*;
 import com.yh.yyydream.init.ModEntities;
 import net.minecraft.client.renderer.entity.EntityRenderers;

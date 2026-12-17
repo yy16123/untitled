@@ -1,9 +1,10 @@
-package com.yh.yyydream.client.model.render;
+package com.yh.yyydream.client.render.entity;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.yh.yyydream.Yyydream;
 import com.yh.yyydream.client.model.entity.Dreadstar_Model;
+import com.yh.yyydream.client.render.layer.DreadstarRiderLayer;
 import com.yh.yyydream.client.renderer.YdRenderTypes;
 import com.yh.yyydream.entity.Bosses.DreadStarEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -37,6 +37,7 @@ public class Dreadstar_Renderer extends MobRenderer<DreadStarEntity,Dreadstar_Mo
     public Dreadstar_Renderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new Dreadstar_Model(renderManagerIn.bakeLayer(Dreadstar_Model.LAYER_LOCATION)), 2.0F);
         this.addLayer(new DreadStarGlowLayer(this));
+        this.addLayer(new DreadstarRiderLayer(this));
     }
 
     @Override

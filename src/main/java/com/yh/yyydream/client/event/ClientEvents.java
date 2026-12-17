@@ -1,6 +1,7 @@
 package com.yh.yyydream.client.event;
 
 
+import com.yh.yyydream.ClientProxy;
 import com.yh.yyydream.Yyydream;
 import com.yh.yyydream.client.gui.ItemBar;
 import com.yh.yyydream.util.CameraShake;
@@ -9,7 +10,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -66,5 +69,17 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
         ItemBar.render(event.getGuiGraphics());
+    }
+    @SubscribeEvent
+    public static void onRenderLivingPre(RenderLivingEvent.Pre event) {
+        if (ClientProxy.blockedEntityRenders.contains(event.getEntity().getUUID())) {
+            if (!Yyydream.PROXY.isFirstPersonPlayer(event.getEntity())) {
+                MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Post<>(
+                        event.getEntity(), event.getRenderer(), event.getPartialTick(),
+                        event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+                event.setCanceled(true);
+            }
+            ClientProxy.blockedEntityRenders.remove(event.getEntity().getUUID());
+        }
     }
 }

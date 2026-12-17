@@ -29,7 +29,6 @@ public class CommonProxy {
 
     public void releaseRenderingEntity(UUID id) {
     }
-
     public boolean isFirstPersonPlayer(Entity entity) {
         return false;
     }

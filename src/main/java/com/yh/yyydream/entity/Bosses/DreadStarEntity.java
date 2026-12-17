@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -47,6 +48,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -808,30 +810,25 @@ public class DreadStarEntity extends BossMonster {
             passenger.setDeltaMovement(0, passenger.getDeltaMovement().y, 0);
             Vec3[] waypoints = {
                     new Vec3(5, 1, -4.5),  // 点0 (attackTicks = 0)
-                new Vec3(5, 2, -3.5),  // 点1 (attackTicks = 6)
-                new Vec3(-3, 9.3, -2.3),  // 点2 (attackTicks = 22)
-                new Vec3(6.4, -1.4, -0.9),  // 点3 (attackTicks = 24)
-                new Vec3(6.4, -1.4, -0.9),  // 点4 (attackTicks = 27)
-                new Vec3(-2.8, 9.3, -4.1),  // 点5 (attackTicks = 36)
-                new Vec3(5.2, -1.6, -0.2),  // 点6 (attackTicks = 38)
-                new Vec3(5.2, -1.6, -0.2),  // 点7 (attackTicks = 41)
-                new Vec3(-3.8, 10.3, -2.6),  // 点8 (attackTicks = 54)
-                new Vec3(5, -2, 0),  // 点9 (attackTicks = 56)
-                new Vec3(5, -2, 0)   // 点10 (attackTicks = 60)
+                    new Vec3(5, 2, -3.5),  // 点1 (attackTicks = 6)
+                    new Vec3(-3, 9.3, -2.3),  // 点2 (attackTicks = 22)
+                    new Vec3(6.4, -1.4, -0.9),  // 点3 (attackTicks = 24)
+                    new Vec3(6.4, -1.4, -0.9),  // 点4 (attackTicks = 27)
+                    new Vec3(-2.8, 9.3, -4.1),  // 点5 (attackTicks = 36)
+                    new Vec3(5.2, -1.6, -0.2),  // 点6 (attackTicks = 38)
+                    new Vec3(5.2, -1.6, -0.2),  // 点7 (attackTicks = 41)
+                    new Vec3(-3.8, 10.3, -2.6),  // 点8 (attackTicks = 54)
+                    new Vec3(5, -2, 0),  // 点9 (attackTicks = 56)
+                    new Vec3(5, -2, 0)   // 点10 (attackTicks = 60)
             };
-
             // 每段持续 tick 数 (共 10 段，总和 60)
             int[] segmentTicks = {6, 16, 2, 3, 9, 2, 3, 13, 2, 4};
-
             // 计算前缀和，得到每段的结束 tick
             int[] prefix = new int[segmentTicks.length + 1];
             for (int i = 0; i < segmentTicks.length; i++) {
                 prefix[i + 1] = prefix[i] + segmentTicks[i];
             }
-
             int currentTick = this.attackTicks;
-
-            // 找到当前 tick 所在的段
             int segment = 0;
             for (int i = 0; i < segmentTicks.length; i++) {
                 if (currentTick <= prefix[i + 1]) {
@@ -839,39 +836,30 @@ public class DreadStarEntity extends BossMonster {
                     break;
                 }
             }
-
             // 计算段内插值进度 (0~1)
             double t = (double)(currentTick - prefix[segment]) / segmentTicks[segment];
             t = Mth.clamp(t, 0.0, 1.0);
-
             // 获取当前段的起点和终点
             Vec3 start = waypoints[segment];
             Vec3 end = waypoints[segment + 1];
-
             // 线性插值得到当前本地偏移
             double localForward = start.x + (end.x - start.x) * t;
             double localUp      = start.y + (end.y - start.y) * t;
             double localLeft    = start.z + (end.z - start.z) * t;
-
             //  转换到世界坐标
             float yawRad = (float) (this.getYRot() * Math.PI / 180F);
             double sin = Mth.sin(yawRad);
             double cos = Mth.cos(yawRad);
-
             // 前向量 (指向 Boss 面对的方向)
             double forwardX = -sin;
             double forwardZ =  cos;
             // 左向量 (指向 Boss 左侧)
             double leftX = -cos;
             double leftZ = -sin;
-
             double worldX = this.getX() + forwardX * localForward + leftX * localLeft;
             double worldZ = this.getZ() + forwardZ * localForward + leftZ * localLeft;
             double worldY = this.getY() + localUp;
-
-            // 强制设置乘客位置
             passenger.setPos(worldX, worldY, worldZ);
-
         }
         if (this.hasPassenger(passenger) && this.getAttackState() == 12 && this.attackTicks == 61) {
             passenger.setDeltaMovement(0, passenger.getDeltaMovement().y, 0);
@@ -1129,19 +1117,18 @@ public class DreadStarEntity extends BossMonster {
         this.entityData.set(IS_AWAKEN, isAwaken);
         this.bossInfo.setVisible(getIsAwaken());
     }
-//    @Override
-//    public SpawnGroupData finalizeSpawn(ServerLevelAccessor p_29678_, DifficultyInstance p_29679_, MobSpawnType spawnType, @Nullable SpawnGroupData p_29681_, @Nullable CompoundTag p_29682_) {
-//        SpawnGroupData spawngroupdata = super.finalizeSpawn(p_29678_, p_29679_, spawnType, p_29681_, p_29682_);
-//
-//        if (spawnType == MobSpawnType.COMMAND
-//                || spawnType == MobSpawnType.SPAWN_EGG
-//                || spawnType == MobSpawnType.SPAWNER
-//                || spawnType == MobSpawnType.DISPENSER) {
-//            this.setIsAwaken(true);
-//        }
-//
-//        return spawngroupdata;
-//    }
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor p_29678_, DifficultyInstance p_29679_, MobSpawnType spawnType, @Nullable SpawnGroupData p_29681_, @Nullable CompoundTag p_29682_) {
+        SpawnGroupData spawngroupdata = super.finalizeSpawn(p_29678_, p_29679_, spawnType, p_29681_, p_29682_);
+
+        if (spawnType == MobSpawnType.COMMAND
+                || spawnType == MobSpawnType.SPAWN_EGG
+                || spawnType == MobSpawnType.SPAWNER
+                || spawnType == MobSpawnType.DISPENSER) {
+            this.setIsAwaken(true);
+        }
+        return spawngroupdata;
+    }
     public void setIsPhase(boolean isPhase) {
         this.entityData.set(IS_PHASE, isPhase);
     }
@@ -1242,7 +1229,7 @@ public class DreadStarEntity extends BossMonster {
                 DreadStarEntity.this.skill_cooldown = SKILL_COOLDOWN;
             }
         });
-        this.goalSelector.addGoal(4, new CustomAttackGoal(this, 0, 4, 10, 13, 9, 6.0F) {
+        this.goalSelector.addGoal(4, new CustomAttackGoal(this, 0, 4, 10, 25, 15, 6.0F) {
             @Override
             public boolean canUse() {
                 return super.canUse()

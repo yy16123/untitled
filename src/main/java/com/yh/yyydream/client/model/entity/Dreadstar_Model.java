@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import com.yh.yyydream.entity.Bosses.DreadStarEntity;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 public class Dreadstar_Model extends HierarchicalModel<DreadStarEntity> {
@@ -217,12 +218,21 @@ public class Dreadstar_Model extends HierarchicalModel<DreadStarEntity> {
         stack.popPose();
         return result.add(0, 1.3D, 0);
     }
-
+    public void translateToHand(PoseStack matrixStack) {
+        this.root.translateAndRotate(matrixStack);
+        this.main.translateAndRotate(matrixStack);
+        this.body2.translateAndRotate(matrixStack);
+        this.upperBody.translateAndRotate(matrixStack);
+        this.leftArm.translateAndRotate(matrixStack);
+        this.leftArmBone2.translateAndRotate(matrixStack);
+        this.hand3.translateAndRotate(matrixStack);
+        this.leftfingers.translateAndRotate(matrixStack);
+    }
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         float partialTick = Minecraft.getInstance().getPartialTick();
-        float fade = this.entity == null ? 1.0F : this.entity.getAwakenFade(partialTick);
+        float fade = this.entity == null ? 1.0F : (this.entity.getIsAwaken() && this.entity.deactivateProgress <= 0 ? 1.0F : this.entity.getAwakenFade(partialTick));
         float tint = Mth.clamp(Mth.lerp(fade, 0.4F, 1.0F), 0.0F, 1.0F);
         main.render(poseStack, vertexConsumer, packedLight, packedOverlay, tint, tint, tint, alpha);
     }
