@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+      "layer0": "yyydream:item/advanced_energy_core"
+  }
+}

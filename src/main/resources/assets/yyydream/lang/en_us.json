@@ -1,0 +1,21 @@
+{
+  "entity.yyydream.dreadstar": "Dreadstar",
+  "entity.yyydream.forging_press": "Forging Press",
+  "entity.yyydream.wander": "Wander",
+  "entity.yyydream.banesat": "Banesat",
+  "item.yyydream.dreadstar_spawn_egg": "Dreadstar Spawn Egg",
+  "item.yyydream.forging_press_spawn_egg": "Forging Press Spawn Egg",
+  "item.yyydream.wander_spawn_egg": "Wander Spawn Egg",
+  "item.yyydream.banesat_spawn_egg": "Banesat Spawn Egg",
+  "item.yyydream.the_sanction": "The Sanction",
+  "item.yyydream.the_arbiter": "The Arbiter",
+  "itemGroup.yyy_tab": "YYY's Dream",
+  "effect.yyydream.molecular_destruction": "Molecular Destruction",
+  "key.categories.yyydream": "Yyydream",
+  "key.yyydream.mod_ability": "Item Ability",
+  "item.yyydream.the_sanction1": "Gain molecular energy with each attack. Press R to consume 30 Energy to charge the weapon, making the next attack deal increased damage with a chance to apply [Molecular Destruction] to the target.",
+  "item.yyydream.the_sanction2": "When energy is full, hold right click for 1.5s to consume all Energy and shoot a devastating beam.",
+  "item.yyydream.the_arbiter1": "Deal higher damage to entities with less health than the wielder",
+  "item.yyydream.the_arbiter2": "Hold shift and right click at a block to release a vertical shockwave",
+  "item.yyydream.the_arbiter3": "Hold right click for 2s, then release to leap and smash the ground, launching eight-directional meteor bomb. Jump height and slam damage increase with charge time."
+}

@@ -1,0 +1,21 @@
+{
+  "entity.yyydream.dreadstar": "骇星",
+  "entity.yyydream.forging_press": "锻压机",
+  "entity.yyydream.wander": "游零",
+  "entity.yyydream.banesat": "天骇卫",
+  "item.yyydream.dreadstar_spawn_egg": "骇星刷怪蛋",
+  "item.yyydream.forging_press_spawn_egg": "锻压机刷怪蛋",
+  "item.yyydream.wander_spawn_egg": "游零刷怪蛋",
+  "item.yyydream.banesat_spawn_egg": "天骇卫刷怪蛋",
+  "item.yyydream.the_sanction": "天罚",
+  "item.yyydream.the_arbiter": "仲裁者",
+  "itemGroup.yyy_tab": "YYY的梦",
+  "effect.yyydream.molecular_destruction": "分子破坏",
+  "key.categories.yyydream": "YYY的梦",
+  "key.yyydream.mod_ability": "物品技能",
+  "item.yyydream.the_sanction1": "每次攻击都会获得分子能量，点击r键消耗30能量充能武器，下次攻击造成更高伤害且有概率对目标造成[分子破坏]效果",
+  "item.yyydream.the_sanction2": "能量满时，长按右键1.5秒消耗所有能量发射毁灭激光束",
+  "item.yyydream.the_arbiter1": "对血量低于持有者的生物造成更高伤害",
+  "item.yyydream.the_arbiter2": "按住shift并右击方块来释放直线冲击波",
+  "item.yyydream.the_arbiter3": "长按右键蓄力至少2秒后松开，跃起并砸地释放八向陨星弹，跳跃高度与砸地威力随蓄力时间提升"
+}

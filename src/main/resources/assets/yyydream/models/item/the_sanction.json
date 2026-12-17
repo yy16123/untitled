@@ -1,0 +1,33 @@
+{
+  "parent": "builtin/entity",
+  "gui_light": "front",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, 0, 0],
+      "translation": [-0.1, -9, 2],
+      "scale": [1, 1, 1]
+    },
+    "firstperson_righthand": {
+      "rotation": [-30, 8, 5.5],
+      "translation": [8.5, -15, 0],
+      "scale": [1, 1, 1]
+    },
+    "gui": {
+      "rotation": [
+        -90,
+        -45,
+        -90
+      ],
+      "translation": [
+        -8,
+        -8,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}
