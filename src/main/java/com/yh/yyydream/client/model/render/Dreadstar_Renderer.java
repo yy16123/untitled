@@ -15,6 +15,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -90,14 +91,10 @@ public class Dreadstar_Renderer extends MobRenderer<DreadStarEntity,Dreadstar_Mo
         if (entity.level().isClientSide() && entity.getAttackState() == 5 && entity.isFiring()) {
             Vec3 endWorld = entity.getBeamEndPosition();
             if (endWorld == null) return;
-            Vec3 pivotWorld = entity.getBeamShootFrom(partialTick);
-            Vec3 forward = entity.getViewVector(partialTick).normalize();
-            Vec3 up = new Vec3(0, 1, 0);
-            double forwardOffset = 1.82;
-            double upOffset = -0.65;
-            Vec3 startWorld = pivotWorld
-                    .add(forward.scale(forwardOffset))
-                    .add(up.scale(upOffset));
+            float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+            Vec3 startWorld = entity.getPosition(partialTick)
+                    .add(this.model.getHeadAnchor(new Vec3(0.0F, -0.11F, -2.03F))
+                            .yRot((float) (Math.PI - bodyYaw * ((float) Math.PI / 180F))));
             // 转换为相对坐标
             Vec3 startRel = startWorld.subtract(entity.getPosition(partialTick));
             Vec3 endRel = endWorld.subtract(entity.getPosition(partialTick));

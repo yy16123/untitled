@@ -16,6 +16,8 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import com.yh.yyydream.entity.Bosses.DreadStarEntity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector4f;
 
 public class Dreadstar_Model extends HierarchicalModel<DreadStarEntity> {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
@@ -199,6 +201,21 @@ public class Dreadstar_Model extends HierarchicalModel<DreadStarEntity> {
     private void animateHeadLookTarget(float yRot, float xRot) {
         this.head.xRot = xRot * ((float) Math.PI / 180F);
         this.head.yRot = yRot * ((float) Math.PI / 180F);
+    }
+    public Vec3 getHeadAnchor(Vec3 offsetIn) {
+        PoseStack stack = new PoseStack();
+        stack.pushPose();
+        this.root.translateAndRotate(stack);
+        this.main.translateAndRotate(stack);
+        this.body2.translateAndRotate(stack);
+        this.upperBody.translateAndRotate(stack);
+        this.head.translateAndRotate(stack);
+        Vector4f anchor = new Vector4f(
+                (float) offsetIn.x, (float) offsetIn.y, (float) offsetIn.z, 1.0F);
+        anchor.mul(stack.last().pose());
+        Vec3 result = new Vec3(-anchor.x(), -anchor.y(), anchor.z());
+        stack.popPose();
+        return result.add(0, 1.3D, 0);
     }
 
 
