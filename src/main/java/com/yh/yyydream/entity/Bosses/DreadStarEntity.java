@@ -400,7 +400,12 @@ public class DreadStarEntity extends BossMonster {
     @Override
     public void aiStep() {
         super.aiStep();
-
+        if (!this.getPassengers().isEmpty()
+                && (this.getAttackState() == 10 || this.getAttackState() == 11 || this.getAttackState() == 12)) {
+            this.setYRot(this.yRotO);
+            this.setYBodyRot(this.yRotO);
+            this.setYHeadRot(this.yRotO);
+        }
         if (this.isFiring()) {
             if (level().isClientSide) {
                 Vec3 endBeamPos = getBeamEndPosition();
@@ -417,7 +422,7 @@ public class DreadStarEntity extends BossMonster {
                         beamServerTarget = currentTargetPos;
                     } else {
                         // 平滑移向目标当前位置（避免瞬移，但保持追踪）
-                        float value = (this.attackTicks <= 23) ? 0.85F : 0.15F;
+                        float value = (this.attackTicks <= 23) ? 0.20F : 0.13F;
                         beamServerTarget = beamServerTarget.lerp(currentTargetPos, value);
                     }
                 } else if (beamServerTarget == null) {
@@ -444,9 +449,9 @@ public class DreadStarEntity extends BossMonster {
 
                     for (double d = step; d <= totalLength; d += step) {
                         Vec3 point = start.add(viewVec.scale(d));
-                        this.BeamHurt(point, 1.7F, 10.0F, 1.0F, false);
+                        this.BeamHurt(point, 1.4F, 15.0F, 1.0F, false);
                     }
-                    this.BeamHurt(endBeamPos, 1.7F, 10.0F, 1.0F, false);
+                    this.BeamHurt(endBeamPos, 1.4F, 15.0F, 1.0F, false);
                 }
             }
         }
@@ -644,7 +649,7 @@ public class DreadStarEntity extends BossMonster {
             }
             if (this.getAttackState() == 13) {
                 if (this.attackTicks == 20) {
-                    AreaAttack(4.5f, 5, 70, 20F, 0, 0, 0.2F, true);
+                    AreaAttack(4.5f, 5, 90, 20F, 0, 0, 0.2F, true);
                     CameraShake.cameraShake(level(), this.position(), 8.0F, 0.4F, 5, 15);
                 }
             }
@@ -1064,9 +1069,9 @@ public class DreadStarEntity extends BossMonster {
     private Vec3 createInitialBeamVec() {
         LivingEntity target = this.getTarget();
         if (target != null && target.isAlive()) {
-            // 随机偏移：X: ±60, Z: 9~18, 旋转角度 ±30°
-            Vec3 randomRot = new Vec3(-60 + random.nextFloat() * 120F, 0, 9 + 9 * random.nextFloat())
-                    .yRot((float) Math.toRadians(-this.yBodyRot + 30 - random.nextFloat() * 60));
+            // 随机偏移：X: ±2, Z: +-3, 旋转角度 ±2°，目前把旋转角度，x偏移调成了0，
+            Vec3 randomRot = new Vec3(-2 + random.nextFloat() * 4F, 0, -3 + 6 * random.nextFloat())
+                    .yRot((float) Math.toRadians(-this.yBodyRot + 2 - random.nextFloat() * 4));
             return target.position().add(randomRot);
         } else {
             // 无目标时，前方6格，高度随机10或50
@@ -1109,7 +1114,7 @@ public class DreadStarEntity extends BossMonster {
     private void launch(Entity entityHit) {
         double d0 = entityHit.getX() - this.getX();
         double d1 = entityHit.getZ() - this.getZ();
-        double d2 = Math.max(d0 * d0 + d1 * d1, 0.001D);
+        double d2 = Math.max(d0 * d0 + d1 * d1, 0.02D);
         entityHit.push(d0 / d2 * 1.5D, 0.2D, d1 / d2 * 1.5D);
     }
 
@@ -1229,7 +1234,7 @@ public class DreadStarEntity extends BossMonster {
                 DreadStarEntity.this.skill_cooldown = SKILL_COOLDOWN;
             }
         });
-        this.goalSelector.addGoal(4, new CustomAttackGoal(this, 0, 4, 10, 25, 15, 6.0F) {
+        this.goalSelector.addGoal(4, new CustomAttackGoal(this, 0, 4, 10, 20, 13, 6.0F) {
             @Override
             public boolean canUse() {
                 return super.canUse()
@@ -1323,7 +1328,7 @@ public class DreadStarEntity extends BossMonster {
             }
         });
         this.goalSelector.addGoal(0, new PhaseChangeGoal(this, 0, 50, 0, 55));
-        this.goalSelector.addGoal(4, new Bombshoot(this, 0, 7, 0, 50, 10, 30));
+        this.goalSelector.addGoal(4, new Bombshoot(this, 0, 7, 0, 50, 10, 24));
         this.goalSelector.addGoal(3, new BeatSuccessGoal(this, 12, 12, 0, 76, 0));
         this.goalSelector.addGoal(3, new CustomStateGoal(this, 11, 11, 0, 17, 0) {
             @Override

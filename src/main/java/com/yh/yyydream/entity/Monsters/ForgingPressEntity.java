@@ -1,8 +1,12 @@
 package com.yh.yyydream.entity.Monsters;
 
+import com.yh.yyydream.entity.AI.CustomAttackGoal;
 import com.yh.yyydream.entity.AI.CustomMoveGoal;
 import com.yh.yyydream.util.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -18,12 +22,8 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 
-public class ForgingPressEntity extends CustomMonster {
+public class ForgingPressEntity extends ModMonster {
     public ForgingPressEntity(EntityType entity, Level level) {
         super(entity, level);
         this.xpReward = 10;
@@ -40,13 +40,67 @@ public class ForgingPressEntity extends CustomMonster {
                 .add(Attributes.ARMOR_TOUGHNESS, 1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
     }
+    //variable
+    private boolean lastAttackWasRight = false;
+    private int eq_cooldown = 0;
+    private int drill_cooldown = 0;
+    public static final int EQ_COOLDOWN = 160;
+    public static final int DRILL_COOLDOWN = 240;
+    private static final EntityDataAccessor<Integer> ATTACK_SIDE =
+            SynchedEntityData.defineId(ForgingPressEntity.class, EntityDataSerializers.INT);
+    public int getAttackSide() {
+        return this.entityData.get(ATTACK_SIDE);
+    }
     //动作
-    public static final RawAnimation IDLE= RawAnimation.begin().thenLoop("idle");
-    public static final RawAnimation MOVE= RawAnimation.begin().thenLoop("move");
-    public static final RawAnimation LA= RawAnimation.begin().thenPlay("attackleft");
-    public static final RawAnimation RA= RawAnimation.begin().thenPlay("attackright");
-    public static final RawAnimation EQ= RawAnimation.begin().thenPlay("eq");
-    public static final RawAnimation DRILL= RawAnimation.begin().thenPlay("drill");
+    public final AnimationState idleAnimationState = new AnimationState();
+    public final AnimationState moveAnimationState = new AnimationState();
+    public final AnimationState attackLeftAnimationState = new AnimationState();
+    public final AnimationState attackRightAnimationState = new AnimationState();
+    public final AnimationState eqAnimationState = new AnimationState();
+    public final AnimationState drillAnimationState = new AnimationState();
+    public AnimationState getAnimationState(String input) {
+        switch (input) {
+            case "idle":            return this.idleAnimationState;
+            case "move":            return this.moveAnimationState;
+            case "attackleft":           return this.attackLeftAnimationState;
+            case "attackright":     return this.attackRightAnimationState;
+            case "eq":           return this.eqAnimationState;
+            case "drill":     return this.drillAnimationState;
+
+            default:                return new AnimationState();
+        }
+    }
+    public void stopAllAnimationStates() {
+        this.attackRightAnimationState.stop();
+        this.attackLeftAnimationState.stop();
+        this.eqAnimationState.stop();
+        this.drillAnimationState.stop();
+    }
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> p_21104_) {
+        if (ATTACK_STATE.equals(p_21104_)) {
+            switch (this.getAttackState()) {
+                case 0 -> this.stopAllAnimationStates();
+                case 1 -> {
+                    this.stopAllAnimationStates();
+                    switch (this.getAttackSide()) {
+                        case 1 -> this.attackRightAnimationState.startIfStopped(this.tickCount);
+                        default -> this.attackLeftAnimationState.startIfStopped(this.tickCount);
+                    }
+                }
+                case 2 -> {
+                    this.stopAllAnimationStates();
+                    this.eqAnimationState.startIfStopped(this.tickCount);
+                }
+                case 3 -> {
+                    this.stopAllAnimationStates();
+                    this.drillAnimationState.startIfStopped(this.tickCount);
+                }
+            }
+        }
+        super.onSyncedDataUpdated(p_21104_);
+    }
+
     //
     @Override
     public boolean canBeAffected(MobEffectInstance p_31495_) {
@@ -60,27 +114,16 @@ public class ForgingPressEntity extends CustomMonster {
     protected BodyRotationControl createBodyControl() {
         return new YDBodyRotationControl(this);
     }
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "movement_c", 3, state -> {
-            if (getAttackState() != 0) {
-                return PlayState.STOP;
-            }
-            if (this.getDeltaMovement().horizontalDistance() > 0.01 && this.onGround()) {
-                state.setAnimation(MOVE);
-            } else {
-                state.setAnimation(IDLE);
-            }
-            return PlayState.CONTINUE;
-        }));
-    }
     protected PathNavigation createNavigation(Level worldIn) {
         return new PathGround(this, worldIn);
     }
     @Override
     public void tick() {
         super.tick();
-
+        this.idleAnimationState.animateWhen(
+                this.getAttackState() == 0, this.tickCount);
+        if (eq_cooldown > 0) eq_cooldown--;
+        if (drill_cooldown > 0) drill_cooldown--;
     }
     @Override
     protected void registerGoals() {
@@ -95,10 +138,46 @@ public class ForgingPressEntity extends CustomMonster {
                 return super.canUse();
             }
         });
+        this.goalSelector.addGoal(4, new CustomAttackGoal(this, 0, 3, 0, 39, 8, 5.5F) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && ForgingPressEntity.this.getRandom().nextFloat() * 100.0F < 35f && ForgingPressEntity.this.drill_cooldown <= 0;
+            }
+            @Override
+            public void stop() {
+                super.stop();
+                ForgingPressEntity.this.drill_cooldown = DRILL_COOLDOWN;
+            }
+        });
+        this.goalSelector.addGoal(4, new CustomAttackGoal(this, 0, 2, 0, 35, 5, 5.5F) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && ForgingPressEntity.this.getRandom().nextFloat() * 100.0F < 45f && ForgingPressEntity.this.eq_cooldown <= 0;
+            }
+            @Override
+            public void stop() {
+                super.stop();
+                ForgingPressEntity.this.eq_cooldown = EQ_COOLDOWN;
+            }
+        });
+        this.goalSelector.addGoal(5, new CustomAttackGoal(this, 0, 1, 0, 30, 5, 4.5F) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && ForgingPressEntity.this.getRandom().nextFloat() * 100.0F < 60f;
+            }
+            @Override
+            public void start() {
+                boolean goRight = !lastAttackWasRight;
+                lastAttackWasRight = goRight;
+                ForgingPressEntity.this.entityData.set(ATTACK_SIDE, goRight ? 1 : 0);
+                super.start();
+            }
+        });
     }
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(ATTACK_SIDE, 0);
     }
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {

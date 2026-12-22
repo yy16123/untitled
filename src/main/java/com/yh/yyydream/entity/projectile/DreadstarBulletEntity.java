@@ -1,10 +1,10 @@
 package com.yh.yyydream.entity.projectile;
 
-import com.yh.yyydream.entity.Bosses.DreadStarEntity;
 import com.yh.yyydream.init.ModParticle;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -13,34 +13,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidType;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-public class DreadstarBulletEntity extends Projectile implements GeoEntity {
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+public class DreadstarBulletEntity extends Projectile  {
     private final float damage;
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return cache;
-    }
+    public final AnimationState spinState = new AnimationState();
     private Vec3[] trailPositions = new Vec3[64];   // 存储最近64个位置
     private int trailPointer = -1;
     public boolean hasTrail() {
         return trailPointer != -1;
-    }
-    public static final RawAnimation NEW = RawAnimation.begin().thenLoop("new");
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "normal", 0, state -> {
-            state.setAnimation(NEW);
-            return PlayState.CONTINUE;
-        }));
     }
     public DreadstarBulletEntity(EntityType<? extends Projectile> entityType, Level level, float damage) {
         super(entityType, level);
@@ -92,6 +74,9 @@ public class DreadstarBulletEntity extends Projectile implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (this.level().isClientSide()) {
+            this.spinState.startIfStopped(this.tickCount);
+        }
         if(!level().isClientSide) {
             if (this.getOwner() instanceof LivingEntity) {
                 LivingEntity owner = (LivingEntity) this.getOwner();
